@@ -35,7 +35,7 @@ spring:
           no-store: true
 
 server:
-  port: 8080
+  port: ${PORT:8080}
   error:
     include-message: never
     include-stacktrace: never

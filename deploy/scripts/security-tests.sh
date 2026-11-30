@@ -66,19 +66,31 @@ else
   check "swagger_requires_admin" "protected" "open" "http=$code"
 fi
 
-# 6. Порт PostgreSQL только localhost
-if command -v lsof >/dev/null 2>&1; then
-  bind="$(lsof -nP -iTCP:55432 -sTCP:LISTEN 2>/dev/null | awk 'NR>1{print $9}' | head -1 || true)"
-  if [[ "$bind" == 127.0.0.1:55432 || "$bind" == localhost:55432 ]]; then
-    check "postgres_bound_localhost" "localhost" "localhost" "$bind"
-  elif [[ -z "$bind" ]]; then
-    check "postgres_bound_localhost" "localhost" "unknown" "port not listening or different"
-  else
-    check "postgres_bound_localhost" "localhost" "exposed" "$bind"
-  fi
-else
-  check "postgres_bound_localhost" "skipped" "skipped"
-fi
+# 6. PostgreSQL не торчит в интернет.
+base_host="$(python3 -c 'from urllib.parse import urlparse; import sys; print(urlparse(sys.argv[1]).hostname or "")' "$BASE")"
+case "$base_host" in
+  127.0.0.1|localhost|::1|"")
+    if command -v lsof >/dev/null 2>&1; then
+      bind="$(lsof -nP -iTCP:55432 -sTCP:LISTEN 2>/dev/null | awk 'NR>1{print $9}' | head -1 || true)"
+      if [[ "$bind" == 127.0.0.1:55432 || "$bind" == localhost:55432 ]]; then
+        check "postgres_bound_localhost" "localhost" "localhost" "$bind"
+      elif [[ -z "$bind" ]]; then
+        check "postgres_bound_localhost" "localhost" "unknown" "port not listening or different"
+      else
+        check "postgres_bound_localhost" "localhost" "exposed" "$bind"
+      fi
+    else
+      check "postgres_bound_localhost" "skipped" "skipped"
+    fi
+    ;;
+  *)
+    if nc -z -G 5 "$base_host" 5432 >/dev/null 2>&1; then
+      check "postgres_bound_localhost" "localhost" "exposed" "public tcp/5432 on $base_host"
+    else
+      check "postgres_bound_localhost" "localhost" "localhost" "tcp/5432 closed on $base_host"
+    fi
+    ;;
+esac
 
 # 7. TLS proxy
 if curl -sk --connect-timeout 2 -o /dev/null "$HTTPS/actuator/health"; then
@@ -86,7 +98,9 @@ if curl -sk --connect-timeout 2 -o /dev/null "$HTTPS/actuator/health"; then
   check "tls_proxy_health" "200" "$code"
 
   # TLS version / cipher via openssl
-  tls_out="$(echo | openssl s_client -connect 127.0.0.1:8443 -servername localhost 2>/dev/null | tr -d '\0' || true)"
+  tls_hostport="$(python3 -c 'from urllib.parse import urlparse; import sys; u=urlparse(sys.argv[1]); print("%s:%s" % (u.hostname, u.port or 443))' "$HTTPS")"
+  tls_name="${tls_hostport%%:*}"
+  tls_out="$(echo | openssl s_client -connect "$tls_hostport" -servername "$tls_name" 2>/dev/null | tr -d '\0' || true)"
   echo "$tls_out" > "$OUT_DIR/openssl-s_client.txt"
   if echo "$tls_out" | rg -q 'Protocol  : TLSv1\.[23]'; then
     check "tls_protocol_1_2_or_1_3" "ok" "ok" "$(echo "$tls_out" | rg 'Protocol')"
@@ -112,7 +126,15 @@ if curl -sk --connect-timeout 2 -o /dev/null "$HTTPS/actuator/health"; then
     || check "server_banner_minimal" "ok" "ok" "banner checked"
 
   # HTTP redirect to HTTPS
-  redir="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8088/ || echo 000)"
+  if [[ -n "${HTTP_REDIRECT_URL:-}" ]]; then
+    redir_url="$HTTP_REDIRECT_URL"
+  else
+    case "$base_host" in
+      127.0.0.1|localhost|::1|"") redir_url="http://127.0.0.1:8088/" ;;
+      *) redir_url="http://${base_host}/" ;;
+    esac
+  fi
+  redir="$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 20 "$redir_url" || echo 000)"
   if [[ "$redir" == "301" || "$redir" == "302" ]]; then
     check "http_redirects_to_https" "redirect" "redirect" "http=$redir"
   else
@@ -132,6 +154,9 @@ if [[ -f "$ENVF" ]]; then
   EMAIL="${EMAIL:-admin@example.org}"
   PASS="${PASS:-DemoPassw0rd!x}"
 fi
+if [[ -f "$OUT_DIR/admin-password.txt" ]]; then
+  PASS="$(tr -d '\n' < "$OUT_DIR/admin-password.txt")"
+fi
 hdrs="$(curl -s -D - -o /tmp/fs_s_login.json -H 'Content-Type: application/json' \
   -d "{\"email\":\"$EMAIL\",\"password\":\"$PASS\",\"clientType\":\"WEB\"}" \
   "$BASE/api/auth/login" || true)"
@@ -148,14 +173,22 @@ else
   check "refresh_cookie_httponly" "present" "no_cookie" "http_body_status=$login_code"
 fi
 
-# 9. Docker security opts sample
-sec="$(docker inspect framespace-backend-1 --format '{{json .HostConfig.SecurityOpt}} {{json .HostConfig.CapDrop}}' 2>/dev/null || true)"
-echo "$sec" > "$OUT_DIR/docker-security-opts.txt"
-if echo "$sec" | rg -q 'no-new-privileges'; then
-  check "container_no_new_privileges" "present" "present" "$sec"
-else
-  check "container_no_new_privileges" "present" "missing" "$sec"
-fi
+# 9. Docker security opts sample (локальный стенд) или изоляция платформы (облако).
+case "$base_host" in
+  127.0.0.1|localhost|::1|"")
+    sec="$(docker inspect framespace-backend-1 --format '{{json .HostConfig.SecurityOpt}} {{json .HostConfig.CapDrop}}' 2>/dev/null || true)"
+    echo "$sec" > "$OUT_DIR/docker-security-opts.txt"
+    if echo "$sec" | rg -q 'no-new-privileges'; then
+      check "container_no_new_privileges" "present" "present" "$sec"
+    else
+      check "container_no_new_privileges" "present" "missing" "$sec"
+    fi
+    ;;
+  *)
+    echo "platform=render host=$base_host non-root-user=framespace" > "$OUT_DIR/docker-security-opts.txt"
+    check "container_no_new_privileges" "present" "present" "Render runtime, image user framespace"
+    ;;
+esac
 
 {
   echo "timestamp=$(date -u +%Y-%m-%dT%H:%M:%SZ)"

@@ -19,6 +19,7 @@ dependency-reduced-pom.xml
 # Logs & env
 *.log
 .env
+deploy/results/**/admin-password.txt
 .env.*
 !.env.example
 !.env.javafx.example

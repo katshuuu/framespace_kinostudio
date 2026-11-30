@@ -16,6 +16,9 @@ if [[ -f "$ENVF" ]]; then
   EMAIL="${EMAIL:-admin@example.org}"
   PASS="${PASS:-DemoPassw0rd!x}"
 fi
+if [[ -f "$OUT_DIR/admin-password.txt" ]]; then
+  PASS="$(tr -d '\n' < "$OUT_DIR/admin-password.txt")"
+fi
 
 echo "=== Load tests against $BASE ==="
 

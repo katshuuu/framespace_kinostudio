@@ -64,10 +64,15 @@ if [[ "$NEED_CHANGE" == "true" && -n "$TOKEN" ]]; then
   check "initial_password_change" "204" "$code"
   if [[ "$code" == "204" ]]; then
     PASS="$NEW_PASS"
-    if [[ -f "$ENVF" ]]; then
-      sed -i.bak "s|^BOOTSTRAP_ADMIN_PASSWORD=.*|BOOTSTRAP_ADMIN_PASSWORD=$NEW_PASS|" "$ENVF" || true
-      rm -f "$ENVF.bak"
-    fi
+    case "$BASE" in
+      http://127.0.0.1:*|http://localhost:*|https://127.0.0.1:*|https://localhost:*)
+        if [[ -f "$ENVF" ]]; then
+          sed -i.bak "s|^BOOTSTRAP_ADMIN_PASSWORD=.*|BOOTSTRAP_ADMIN_PASSWORD=$NEW_PASS|" "$ENVF" || true
+          rm -f "$ENVF.bak"
+        fi
+        ;;
+    esac
+    printf '%s\n' "$PASS" > "$OUT_DIR/admin-password.txt"
     curl -s -o /tmp/fs_f_login.json -H 'Content-Type: application/json' \
       -d "{\"email\":\"$EMAIL\",\"password\":\"$PASS\",\"clientType\":\"NATIVE\"}" \
       "$BASE/api/auth/login" >/dev/null
@@ -136,6 +141,8 @@ if curl -sk -o /dev/null --connect-timeout 2 "$HTTPS/actuator/health"; then
 else
   check "health_via_https_proxy" "200" "down" "proxy not running yet"
 fi
+
+printf '%s\n' "$PASS" > "$OUT_DIR/admin-password.txt"
 
 {
   echo "timestamp=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
