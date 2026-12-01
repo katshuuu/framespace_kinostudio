@@ -1,3 +1,40 @@
+/* Локальные шрифты Brillance: без внешних CDN (CSP на Render — style-src 'self'). */
+@font-face {
+    font-family: "Instrument Serif";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/InstrumentSerif-Regular.ttf") format("truetype");
+}
+@font-face {
+    font-family: Inter;
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/Inter-Regular.ttf") format("truetype");
+}
+@font-face {
+    font-family: Inter;
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("/fonts/Inter-Medium.ttf") format("truetype");
+}
+@font-face {
+    font-family: Inter;
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("/fonts/Inter-SemiBold.ttf") format("truetype");
+}
+@font-face {
+    font-family: Inter;
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("/fonts/Inter-Bold.ttf") format("truetype");
+}
+
 :root {
     /* Палитра в духе Brillance SaaS: тёплый крем, ink #37322F, спокойные границы. */
     color-scheme: light;
