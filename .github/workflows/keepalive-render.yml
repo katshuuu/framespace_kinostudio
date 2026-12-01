@@ -1,0 +1,56 @@
+# Держит free-стенд FrameSpace на Render без spin-down (15 мин без трафика).
+# Расписание GitHub Actions работает только с default branch (main).
+# После 9 декабря 2026 UTC пинги прекращаются.
+name: Keepalive Render demo
+
+on:
+  schedule:
+    # Каждые 10 минут — с запасом к лимиту idle 15 минут на free plan.
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: keepalive-render-demo
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Skip after 2026-12-09 UTC
+        id: gate
+        run: |
+          today=$(date -u +%Y%m%d)
+          if [ "$today" -gt 20261209 ]; then
+            echo "active=false" >> "$GITHUB_OUTPUT"
+            echo "Past 2026-12-09 UTC — keep-alive disabled."
+          else
+            echo "active=true" >> "$GITHUB_OUTPUT"
+            echo "Keep-alive active until 2026-12-09 inclusive (today=$today)."
+          fi
+
+      - name: Ping Render health endpoint
+        if: steps.gate.outputs.active == 'true'
+        env:
+          DEMO_URL: https://framespace-kinostudio-5pn1.onrender.com
+        run: |
+          set -euo pipefail
+          # Несколько попыток на случай краткого cold start / сетевых сбоев.
+          for i in 1 2 3 4 5; do
+            code=$(curl -sS -o /tmp/fs-health.json -w '%{http_code}' \
+              --connect-timeout 20 --max-time 90 \
+              "$DEMO_URL/actuator/health" || echo 000)
+            echo "attempt=$i http=$code"
+            if [ "$code" = "200" ] && grep -q '"status":"UP"' /tmp/fs-health.json; then
+              cat /tmp/fs-health.json
+              echo
+              # Лёгкий запрос к корню, чтобы прогреть static/login без логина.
+              curl -sS -o /dev/null -w 'home=%{http_code} time=%{time_total}s\n' \
+                --connect-timeout 20 --max-time 90 "$DEMO_URL/"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "Keep-alive ping failed" >&2
+          exit 1

@@ -133,3 +133,10 @@ docker-compose.yml                PostgreSQL в Docker
 Завершиснкая Полина
 Селезнёва Алёна
 Новикова Мария
+
+## Keep-alive демо-стенда Render
+
+Публичный стенд: <https://framespace-kinostudio-5pn1.onrender.com/>
+
+На free plan Render сервис засыпает после ~15 минут без трафика. До **9 декабря 2026** стенд поддерживается workflow `.github/workflows/keepalive-render.yml` (cron каждые 10 минут). После этой даты пинги прекращаются.
+
