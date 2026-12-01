@@ -5,8 +5,8 @@ name: Keepalive Render demo
 
 on:
   schedule:
-    # Каждые 10 минут — с запасом к лимиту idle 15 минут на free plan.
-    - cron: "*/10 * * * *"
+    # Каждые 5 минут — с запасом к лимиту idle 15 минут на free plan.
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 concurrency:
@@ -40,7 +40,12 @@ jobs:
           for i in 1 2 3 4 5; do
             code=$(curl -sS -o /tmp/fs-health.json -w '%{http_code}' \
               --connect-timeout 20 --max-time 90 \
-              "$DEMO_URL/actuator/health" || echo 000)
+              "$DEMO_URL/actuator/health/liveness" || echo 000)
+            if [ "$code" = "404" ]; then
+              code=$(curl -sS -o /tmp/fs-health.json -w '%{http_code}' \
+                --connect-timeout 20 --max-time 90 \
+                "$DEMO_URL/actuator/health" || echo 000)
+            fi
             echo "attempt=$i http=$code"
             if [ "$code" = "200" ] && grep -q '"status":"UP"' /tmp/fs-health.json; then
               cat /tmp/fs-health.json
