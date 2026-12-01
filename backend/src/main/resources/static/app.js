@@ -182,16 +182,21 @@ async function refreshAccessToken() {
             state.accessToken = result.accessToken;
             state.user = result.user;
             return true;
-        }).finally(() => state.refreshPromise = null);
+        }).catch(() => false).finally(() => state.refreshPromise = null);
     }
     return state.refreshPromise;
 }
 
 async function boot() {
     bindEvents();
-    if (await refreshAccessToken()) {
-        await enterApplication();
-    } else {
+    try {
+        if (await refreshAccessToken()) {
+            await enterApplication();
+        } else {
+            showLogin();
+        }
+    } catch (error) {
+        console.error('[FrameSpace] boot failed', error);
         showLogin();
     }
 }

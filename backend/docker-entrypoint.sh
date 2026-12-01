@@ -17,4 +17,7 @@ if [ -n "${DATABASE_URL:-}" ] && [ -z "${SPRING_DATASOURCE_URL:-}" ]; then
   export SPRING_DATASOURCE_PASSWORD="$pass"
 fi
 
-exec java ${JAVA_OPTS:-} -jar /app/app.jar
+# spring.backgroundpreinitializer ускоряет первую отдачу после подъёма на слабом тарифе.
+exec java ${JAVA_OPTS:-} \
+  -Dspring.backgroundpreinitializer.ignore=false \
+  -jar /app/app.jar

@@ -6,9 +6,11 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:framespace}
     password: ${SPRING_DATASOURCE_PASSWORD:framespace}
     hikari:
-      maximum-pool-size: 10
-      minimum-idle: 2
-      connection-timeout: 5000
+      maximum-pool-size: ${SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE:10}
+      minimum-idle: ${SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE:2}
+      connection-timeout: 20000
+      # При cold start не падать сразу, если Postgres ещё принимает коннекты медленно.
+      initialization-fail-timeout: 60000
   jpa:
     open-in-view: false
     hibernate:
@@ -30,9 +32,13 @@ spring:
       fail-on-unknown-properties: true
   web:
     resources:
+      chain:
+        compressed: true
       cache:
         cachecontrol:
-          no-store: true
+          # CSS/JS/fonts с ?v= — можно кэшировать; HTML остаётся без долгого кэша через контроллеры.
+          max-age: 7d
+          cache-public: true
 
 server:
   port: ${PORT:8080}
@@ -56,6 +62,14 @@ management:
       probes:
         enabled: true
       show-details: never
+  health:
+    # Liveness без БД — Render free поднимает сервис быстрее при cold start.
+    # Readiness по-прежнему ждёт datasource.
+    group:
+      liveness:
+        include: ping
+      readiness:
+        include: ping,db
 
 springdoc:
   swagger-ui:

@@ -17,7 +17,8 @@ services:
     branch: kr3-SPO
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
-    healthCheckPath: /actuator/health
+    # Liveness без БД: страница логина отдаётся сразу после подъёма JVM (cold start free plan).
+    healthCheckPath: /actuator/health/liveness
     autoDeployTrigger: commit
     envVars:
       - key: DATABASE_URL

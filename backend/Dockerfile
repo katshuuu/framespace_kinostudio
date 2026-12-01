@@ -13,6 +13,7 @@ RUN chmod +x /app/docker-entrypoint.sh \
     && useradd --system --uid 10001 --home /app --shell /usr/sbin/nologin framespace \
     && chown -R framespace:framespace /app
 USER framespace
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -XX:MaxMetaspaceSize=128m -Xss256k -XX:+ExitOnOutOfMemoryError"
+# Быстрый cold start на free Render (512 МБ): SerialGC + C1 only, без долгого JIT.
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:MaxMetaspaceSize=96m -Xss256k -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/./urandom -Dspring.jmx.enabled=false"
 EXPOSE 8080
 ENTRYPOINT ["/app/docker-entrypoint.sh"]
