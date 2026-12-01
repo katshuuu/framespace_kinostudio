@@ -9,14 +9,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/styles.css?v=framespace-brillance-v1">
+    <link rel="stylesheet" href="/styles.css?v=framespace-brillance-v2">
 </head>
 <body>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <section id="login-view" class="login-shell">
     <form id="login-form" class="card login-card" autocomplete="on">
-        <div class="brand-mark">FS</div>
+        <div class="brand-mark" aria-hidden="true">
+            <img src="/brand-clapperboard.png" alt="" width="40" height="40">
+        </div>
         <h1>FrameSpace</h1>
         <p class="muted">Информационная система киностудии — заявки на съёмку</p>
         <label>Email
@@ -32,7 +34,12 @@
 
 <div id="app-view" class="app-shell" hidden>
     <aside class="sidebar">
-        <div class="brand"><span class="brand-mark small">FS</span><strong>FrameSpace</strong></div>
+        <div class="brand">
+            <span class="brand-mark small" aria-hidden="true">
+                <img src="/brand-clapperboard.png" alt="" width="24" height="24">
+            </span>
+            <strong>FrameSpace</strong>
+        </div>
         <nav id="navigation">
             <button data-tab="dashboard" class="nav-item active">Аналитика</button>
             <button data-tab="requests" class="nav-item">Заявки</button>

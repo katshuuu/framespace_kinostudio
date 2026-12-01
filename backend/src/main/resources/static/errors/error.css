@@ -57,11 +57,17 @@ body {
     display: grid;
     place-items: center;
     border-radius: 12px;
-    color: #fff;
-    background: var(--primary);
-    font-family: var(--font-sans);
-    font-size: 13px;
-    font-weight: 700;
+    background: #fff;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(55, 50, 47, .08);
+}
+
+.brand-mark img {
+    width: 70%;
+    height: 70%;
+    object-fit: contain;
+    display: block;
 }
 
 .code {
