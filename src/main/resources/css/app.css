@@ -1,16 +1,16 @@
-/* Общие стили приложения «Киностудия». Цвета заданы переменными в .root. */
+/* Общие стили приложения «Киностудия». Цвета в духе Brillance SaaS. */
 .root {
-    -accent: #3b5bdb;
-    -accent-dark: #2f49b3;
-    -danger: #c92a2a;
-    -bg: #f4f6fa;
+    -accent: #37322f;
+    -accent-dark: #2a2623;
+    -danger: #b42318;
+    -bg: #f7f5f3;
     -card: #ffffff;
-    -border: #d9dee8;
-    -text: #1f2430;
-    -muted: #6b7385;
-    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -border: #e0dedb;
+    -text: #37322f;
+    -muted: #605a57;
+    -fx-font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
     -fx-font-size: 13px;
-    -fx-base: #f4f6fa;
+    -fx-base: #f7f5f3;
     -fx-background-color: -bg;
     -fx-text-fill: -text;
 }
@@ -19,23 +19,23 @@
 .muted { -fx-text-fill: -muted; }
 
 /* Шапка и строка состояния */
-.app-header { -fx-background-color: #1f2a5c; -fx-padding: 12 18 12 18; }
+.app-header { -fx-background-color: #37322f; -fx-padding: 12 18 12 18; }
 .app-title { -fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold; }
-.app-subtitle { -fx-text-fill: #b9c3ee; -fx-font-size: 14px; }
-.status-bar { -fx-padding: 5 16 5 16; -fx-background-color: #e9edf5; -fx-border-color: -border; -fx-border-width: 1 0 0 0; }
+.app-subtitle { -fx-text-fill: #d8d2cd; -fx-font-size: 14px; }
+.status-bar { -fx-padding: 5 16 5 16; -fx-background-color: #f3f0ec; -fx-border-color: -border; -fx-border-width: 1 0 0 0; }
 
 .tab-content { -fx-background-color: -bg; }
-.card { -fx-background-color: -card; -fx-background-radius: 8; -fx-border-color: -border; -fx-border-radius: 8; -fx-padding: 10 12 10 12; }
-.section-caption { -fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #39415a; }
+.card { -fx-background-color: -card; -fx-background-radius: 10; -fx-border-color: -border; -fx-border-radius: 10; -fx-padding: 10 12 10 12; }
+.section-caption { -fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #49423d; }
 .detail-title { -fx-font-weight: bold; -fx-font-size: 14px; }
 
 /* Кнопки */
-.button { -fx-background-radius: 6; -fx-border-radius: 6; -fx-padding: 6 14 6 14; -fx-cursor: hand; }
+.button { -fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 6 14 6 14; -fx-cursor: hand; }
 .button.primary { -fx-background-color: -accent; -fx-text-fill: white; -fx-font-weight: bold; }
 .button.primary:hover { -fx-background-color: -accent-dark; }
 .button.danger { -fx-text-fill: -danger; }
 .button.ghost { -fx-background-color: transparent; -fx-border-color: -border; }
-.app-header .button.ghost { -fx-text-fill: white; -fx-border-color: #6a78c4; }
+.app-header .button.ghost { -fx-text-fill: white; -fx-border-color: #6b645f; }
 .button:disabled { -fx-opacity: 0.45; }
 
 /* Вкладки */
@@ -43,42 +43,42 @@
 .main-tabs > .tab-header-area > .headers-region > .tab .tab-label { -fx-font-size: 14px; }
 
 /* Таблицы */
-.table-view { -fx-background-radius: 8; -fx-border-color: -border; -fx-border-radius: 8; }
-.table-view .column-header-background { -fx-background-color: #e9edf5; }
+.table-view { -fx-background-radius: 10; -fx-border-color: -border; -fx-border-radius: 10; }
+.table-view .column-header-background { -fx-background-color: #f3f0ec; }
 .table-view .column-header .label { -fx-font-weight: bold; }
-.table-view .table-row-cell:selected { -fx-background-color: #dbe4ff; }
+.table-view .table-row-cell:selected { -fx-background-color: #ebe6e1; }
 .table-view .table-row-cell:selected .table-cell { -fx-text-fill: -text; }
 .table-view .table-column.right { -fx-alignment: CENTER-RIGHT; }
-.table-cell.status-new { -fx-text-fill: #1c7ed6; -fx-font-weight: bold; }
-.table-cell.status-approved { -fx-text-fill: #2b8a3e; -fx-font-weight: bold; }
-.table-cell.status-in-progress { -fx-text-fill: #e8590c; -fx-font-weight: bold; }
-.table-cell.status-completed { -fx-text-fill: #495057; -fx-font-weight: bold; }
+.table-cell.status-new { -fx-text-fill: #3d6b8a; -fx-font-weight: bold; }
+.table-cell.status-approved { -fx-text-fill: #3b7c4a; -fx-font-weight: bold; }
+.table-cell.status-in-progress { -fx-text-fill: #9a6700; -fx-font-weight: bold; }
+.table-cell.status-completed { -fx-text-fill: #49423d; -fx-font-weight: bold; }
 .table-cell.status-rejected { -fx-text-fill: -danger; -fx-font-weight: bold; }
-.table-cell.status-cancelled { -fx-text-fill: #868e96; -fx-font-weight: bold; }
+.table-cell.status-cancelled { -fx-text-fill: #605a57; -fx-font-weight: bold; }
 
 /* Поля ввода и ошибки валидации */
-.text-field, .text-area, .combo-box-base, .date-picker { -fx-background-radius: 6; }
+.text-field, .text-area, .combo-box-base, .date-picker { -fx-background-radius: 8; }
 .text-field.invalid, .text-area.invalid .content, .combo-box-base.invalid, .date-picker.invalid {
-    -fx-border-color: -danger; -fx-border-radius: 6; -fx-border-width: 1.5;
+    -fx-border-color: -danger; -fx-border-radius: 8; -fx-border-width: 1.5;
 }
 .error-text { -fx-text-fill: -danger; }
 .error-box {
-    -fx-text-fill: -danger; -fx-background-color: #fff0f0; -fx-border-color: #f3b4b4;
-    -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 8 10 8 10;
+    -fx-text-fill: -danger; -fx-background-color: #fff5f3; -fx-border-color: #f0c7c2;
+    -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 10 8 10;
 }
 
 /* Статистика */
-.stat-card { -fx-background-color: -card; -fx-background-radius: 8; -fx-border-color: -border; -fx-border-radius: 8; -fx-padding: 12 14 12 14; }
+.stat-card { -fx-background-color: -card; -fx-background-radius: 10; -fx-border-color: -border; -fx-border-radius: 10; -fx-padding: 12 14 12 14; }
 .stat-caption { -fx-text-fill: -muted; -fx-font-size: 12px; }
-.stat-value { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #1f2a5c; }
+.stat-value { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #2f3037; }
 .chart-bar { -fx-bar-fill: -accent; }
 
 /* Диалоги */
 .dialog-pane { -fx-background-color: white; }
-.dialog-pane .header-panel { -fx-background-color: #eef1f8; }
+.dialog-pane .header-panel { -fx-background-color: #f3f0ec; }
 
 /* Окно входа */
-.login-root { -fx-background-color: linear-gradient(to bottom right, #1f2a5c, #3b5bdb); -fx-padding: 24; }
-.login-card { -fx-background-color: white; -fx-background-radius: 12; -fx-padding: 24 26 22 26; }
-.login-title { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #1f2a5c; }
-.app-user { -fx-text-fill: #dfe5ff; -fx-font-weight: bold; }
+.login-root { -fx-background-color: linear-gradient(to bottom right, #37322f, #605a57); -fx-padding: 24; }
+.login-card { -fx-background-color: white; -fx-background-radius: 14; -fx-padding: 24 26 22 26; }
+.login-title { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #37322f; }
+.app-user { -fx-text-fill: #efebe6; -fx-font-weight: bold; }

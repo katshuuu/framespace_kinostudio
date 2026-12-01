@@ -1,15 +1,18 @@
 :root {
+    /* Палитра Brillance: тёплый крем, ink #37322F, Instrument Serif для заголовков. */
     color-scheme: light;
-    --bg: #f4f6fb;
+    --bg: #f7f5f3;
     --surface: #ffffff;
-    --text: #172033;
-    --muted: #687086;
-    --line: #e2e7f0;
-    --primary: #335dff;
-    --primary-dark: #2649d8;
-    --danger: #c73545;
-    --shadow: 0 24px 70px rgba(33, 52, 91, .13);
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --text: #37322f;
+    --muted: #605a57;
+    --line: #e0dedb;
+    --primary: #37322f;
+    --primary-dark: #2a2623;
+    --danger: #b42318;
+    --shadow: 0 1px 2px rgba(55, 50, 47, .12), 0 18px 48px rgba(50, 45, 43, .08);
+    --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-display: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+    font-family: var(--font-sans);
 }
 
 * { box-sizing: border-box; }
@@ -21,9 +24,10 @@ body {
     place-items: center;
     padding: 24px;
     background:
-        radial-gradient(circle at 50% -10%, #e7edff 0, transparent 45%),
+        radial-gradient(ellipse 70% 45% at 50% -8%, rgba(55, 50, 47, .08), transparent 50%),
         var(--bg);
     color: var(--text);
+    -webkit-font-smoothing: antialiased;
 }
 
 .error-card {
@@ -31,7 +35,7 @@ body {
     padding: clamp(28px, 6vw, 56px);
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 24px;
+    border-radius: 18px;
     box-shadow: var(--shadow);
     text-align: center;
 }
@@ -41,8 +45,10 @@ body {
     align-items: center;
     gap: 10px;
     margin-bottom: 28px;
-    color: #34405a;
-    font-weight: 800;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.25rem;
 }
 
 .brand-mark {
@@ -52,12 +58,15 @@ body {
     place-items: center;
     border-radius: 12px;
     color: #fff;
-    background: linear-gradient(135deg, #335dff, #7a4cff);
+    background: var(--primary);
+    font-family: var(--font-sans);
     font-size: 13px;
+    font-weight: 700;
 }
 
 .code {
     margin: 0;
+    font-family: var(--font-display);
     font-size: clamp(72px, 18vw, 150px);
     line-height: .9;
     letter-spacing: -.07em;
@@ -68,7 +77,10 @@ body {
 
 h1 {
     margin: 26px 0 10px;
+    font-family: var(--font-display);
+    font-weight: 400;
     font-size: clamp(26px, 5vw, 38px);
+    letter-spacing: -.02em;
 }
 
 p {
@@ -95,9 +107,9 @@ p {
     border: 1px solid var(--line);
     border-radius: 11px;
     text-decoration: none;
-    color: #34405a;
+    color: var(--text);
     background: #fff;
-    font-weight: 750;
+    font-weight: 600;
 }
 
 .button.primary {
